@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Airport Bingo</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e1b4b 0%, #2d1b69 50%, #1e3c72 100%);
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  h1 { margin-bottom: 10px; }
+  #controls {
+    margin-bottom: 20px;
+  }
+  button {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    padding: 12px 24px;
+    margin: 5px;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 8px;
+    font-weight: bold;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+  }
+  button:hover {
+    background: rgba(255,255,255,0.25);
+    border-color: rgba(255,255,255,0.5);
+  }
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(5, 100px);
+    grid-template-rows: repeat(5, 100px);
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto;
+  }
+  .tile {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.85rem;
+    position: relative;
+    padding: 8px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: break-word;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s;
+  }
+  .tile:hover {
+    background: rgba(255,255,255,0.25);
+    border-color: rgba(255,255,255,0.6);
+  }
+  .tile.checked {
+    background: rgba(255,107,107,0.6);
+    border-color: rgba(255,107,107,0.8);
+    color: #fff;
+  }
+  .tile.checked::before {
+    content: "✕";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 1.6rem;
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  }
+  .center-tile {
+    background: rgba(255,193,7,0.4) !important;
+    border-color: rgba(255,193,7,0.6) !important;
+    font-weight: bold;
+  }
+  .center-tile.checked {
+    background: rgba(255,193,7,0.7) !important;
+    border-color: rgba(255,193,7,1) !important;
+  }
+</style>
+</head>
+<body>
+
+<h1>Airport Bingo</h1>
+<p>Click tiles when you spot them. Get a full row/column/diagonal!</p>
+
+<div id="controls">
+  <button id="newGameBtn">New Game</button>
+</div>
+
+<div id="grid"></div>
+
+<script>
+  const chaosPrompts = [
+    "Crying baby", "Person running to gate", "Long security queue", "Delay announcement",
+    "Angry passenger", "Overhead bin fight", "Gate change announced", "Forgot passport",
+    "Perfume tester", "Oversized luggage", "Lost child announcement", "Battery dying",
+    "Seat argument", "Flight attendant on phone", "Liquid spill", "Gate agent power walk",
+    "Late boarding call", "Too many carry-ons", "Lost boarding pass", "Sleeping on floor",
+    "Free snacks given", "Long passport line", "Someone yawning", "Crowded chargers",
+    "Asking directions", "Weird hat", "Selfie stick", "Duty free crowd", "Announcement repeat"
+  ];
+
+  let board = [];
+  const newGameBtn = document.getElementById("newGameBtn");
+  const grid = document.getElementById("grid");
+
+  newGameBtn.addEventListener("click", () => newGame());
+
+  function newGame() {
+    const prompts = chaosPrompts;
+    const shuffled = prompts.sort(() => Math.random() - 0.5).slice(0, 24);
+    
+    board = [];
+    let idx = 0;
+    for (let r = 0; r < 5; r++) {
+      const row = [];
+      for (let c = 0; c < 5; c++) {
+        if (r === 2 && c === 2) {
+          row.push({ text: "FREE", checked: false });
+        } else {
+          row.push({ text: shuffled[idx], checked: false });
+          idx++;
+        }
+      }
+      board.push(row);
+    }
+    renderBoard();
+  }
+
+  function renderBoard() {
+    grid.innerHTML = "";
+    board.forEach((row, r) => {
+      row.forEach((cell, c) => {
+        const tile = document.createElement("div");
+        tile.className = `tile ${cell.checked ? "checked" : ""} ${r === 2 && c === 2 ? "center-tile" : ""}`;
+        tile.textContent = cell.text;
+        tile.addEventListener("click", () => toggleTile(r, c));
+        grid.appendChild(tile);
+      });
+    });
+  }
+
+  function toggleTile(r, c) {
+    board[r][c].checked = !board[r][c].checked;
+    renderBoard();
+    if (checkBingo()) {
+      alert("BINGO! You got a full line!");
+    }
+  }
+
+  function checkBingo() {
+    for (let r = 0; r < 5; r++) {
+      if (board[r].every(cell => cell.checked)) return true;
+    }
+    for (let c = 0; c < 5; c++) {
+      if (board.every(row => row[c].checked)) return true;
+    }
+    if (board.every((row, i) => row[i].checked)) return true;
+    if (board.every((row, i) => row[4 - i].checked)) return true;
+    return false;
+  }
+
+  newGame();
+</script>
+
+</body>
+</html>
